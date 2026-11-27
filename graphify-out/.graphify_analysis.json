@@ -1,0 +1,247 @@
+{
+  "communities": {
+    "0": [
+      "argparse",
+      "collections",
+      "glob",
+      "http_server",
+      "mimetypes",
+      "server",
+      "server_color_luminance",
+      "server_configure_ffmpeg_path",
+      "server_main",
+      "server_rationale_2",
+      "server_rationale_810",
+      "server_readable_text_color",
+      "server_srt_timestamp",
+      "server_write_dialogue_srt",
+      "shutil",
+      "urllib_error",
+      "urllib_parse",
+      "urllib_request",
+      "uuid",
+      "webbrowser"
+    ],
+    "1": [
+      "base64",
+      "json",
+      "os",
+      "server_box_iou",
+      "server_frame_bubble_prompt",
+      "server_job_bubbles",
+      "server_llm_vision_call",
+      "server_load_llm_config",
+      "server_most_common",
+      "server_norm_text",
+      "server_parse_json_object",
+      "server_rationale_229",
+      "server_rationale_570",
+      "server_track_text_events"
+    ],
+    "2": [
+      "server_drawtext_font_option",
+      "server_font_option",
+      "server_is_cjk",
+      "server_layout_bubble_text",
+      "server_layout_event",
+      "server_rationale_881",
+      "server_rationale_908",
+      "server_text_width",
+      "server_wrap_lines",
+      "server_wrap_text",
+      "unicodedata"
+    ],
+    "3": [
+      "basehttprequesthandler",
+      "server_handler",
+      "server_handler_body",
+      "server_handler_do_get",
+      "server_handler_do_post",
+      "server_handler_do_put",
+      "server_handler_err",
+      "server_handler_json",
+      "server_handler_log_message",
+      "server_handler_send_file"
+    ],
+    "4": [
+      "exception",
+      "server_cancelled",
+      "server_job",
+      "server_job_init",
+      "server_job_json",
+      "server_job_set",
+      "server_start_job",
+      "server_start_job_run",
+      "threading"
+    ],
+    "5": [
+      "math",
+      "server_chunk",
+      "server_normalize_box",
+      "server_png_chunk",
+      "server_write_pill_png",
+      "server_write_round_rect_png",
+      "struct",
+      "zlib"
+    ],
+    "6": [
+      "server_detect_text_changes",
+      "server_extract_sample_frames",
+      "server_probe",
+      "server_probe_audio_codec",
+      "server_rationale_275",
+      "server_rationale_309",
+      "server_read_gray_crop",
+      "subprocess"
+    ],
+    "7": [
+      "re",
+      "server_build_filters",
+      "server_clean_text_events",
+      "server_job_bubble_render",
+      "server_rationale_998",
+      "server_render_filter_graph"
+    ],
+    "8": [
+      "server_rationale_349",
+      "server_rationale_370",
+      "server_rationale_504",
+      "server_read_region_frames",
+      "server_refine_event_timing",
+      "server_region_diff"
+    ],
+    "9": [
+      "server_rationale_399",
+      "server_rationale_411",
+      "server_refine_event_box",
+      "server_refine_event_box_count",
+      "server_refine_event_box_has_text",
+      "server_widen_unmeasured"
+    ]
+  },
+  "cohesion": {
+    "0": 0.14210526315789473,
+    "1": 0.1978021978021978,
+    "2": 0.23636363636363636,
+    "3": 0.4,
+    "4": 0.2222222222222222,
+    "5": 0.4642857142857143,
+    "6": 0.2857142857142857,
+    "7": 0.4,
+    "8": 0.3333333333333333,
+    "9": 0.4
+  },
+  "gods": [
+    {
+      "id": "server_job_bubbles",
+      "label": "job_bubbles()",
+      "degree": 16
+    },
+    {
+      "id": "server_handler",
+      "label": "Handler",
+      "degree": 10
+    },
+    {
+      "id": "server_refine_event_box",
+      "label": "refine_event_box()",
+      "degree": 10
+    },
+    {
+      "id": "server_main",
+      "label": "main()",
+      "degree": 7
+    },
+    {
+      "id": "server_job_bubble_render",
+      "label": "job_bubble_render()",
+      "degree": 7
+    },
+    {
+      "id": "server_norm_text",
+      "label": "norm_text()",
+      "degree": 6
+    },
+    {
+      "id": "server_track_text_events",
+      "label": "track_text_events()",
+      "degree": 6
+    },
+    {
+      "id": "server_layout_event",
+      "label": "layout_event()",
+      "degree": 6
+    },
+    {
+      "id": "server_write_pill_png",
+      "label": "write_pill_png()",
+      "degree": 6
+    },
+    {
+      "id": "server_extract_sample_frames",
+      "label": "extract_sample_frames()",
+      "degree": 6
+    }
+  ],
+  "surprises": [
+    {
+      "source": "job_bubble_render()",
+      "target": "Cancelled",
+      "source_files": [
+        "server.py",
+        "server.py"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 4 \u2192 community 7"
+    },
+    {
+      "source": "main()",
+      "target": "os",
+      "source_files": [
+        "server.py",
+        ""
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 0 \u2192 community 1"
+    },
+    {
+      "source": "main()",
+      "target": "threading",
+      "source_files": [
+        "server.py",
+        ""
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 0 \u2192 community 4"
+    },
+    {
+      "source": "job_bubbles()",
+      "target": "re",
+      "source_files": [
+        "server.py",
+        ""
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 \u2192 community 7"
+    },
+    {
+      "source": "job_bubbles()",
+      "target": "extract_sample_frames()",
+      "source_files": [
+        "server.py",
+        "server.py"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 \u2192 community 6"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}
