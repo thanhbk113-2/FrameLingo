@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dịch chữ và hội thoại trong video</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#16181d;--mute:#6a7180;--line:#e2e5ea;--accent:#4f46e5;--ok:#0f9d58;--err:#d93025;--warn:#b45309;--soft:#eef0ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--ink:#e8eaf0;--mute:#9aa2b1;--line:#262b36;--accent:#7c83ff;--ok:#3ddc84;--err:#ff6b6b;--warn:#fbbf24;--soft:#1f2347}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main{max-width:1180px;margin:auto;padding-left:20px;padding-right:20px}
+header{padding-top:18px;padding-bottom:8px}
+h1{font-size:22px;margin:0}header p{margin:3px 0;color:var(--mute)}
+main{padding-top:12px;padding-bottom:50px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.steps,.side{display:flex;flex-direction:column;gap:14px}
+.side{position:sticky;top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card.locked{opacity:.48;pointer-events:none}
+h2{font-size:16px;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:white;display:grid;place-items:center;font-size:13px;font-weight:700}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--soft)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}.row:last-child{margin-bottom:0}
+.title-edit-list{display:grid;gap:8px;margin-top:8px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);min-width:160px;flex:1}
+select,input[type=text],input[type=password],input[type=file]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+textarea{font:13px/1.55 Consolas,"Cascadia Mono",monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px;width:100%;min-height:260px;resize:vertical;tab-size:2}
+.btn{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 15px;background:var(--accent);color:white;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.bar{position:relative;height:22px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);transition:width .2s}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:white;mix-blend-mode:difference}
+.bar.ok i{background:var(--ok)}
+.stage,.note{font-size:13px;color:var(--mute);margin-top:7px}.err{font-size:13px;color:var(--err);margin-top:8px;white-space:pre-wrap}
+.meta{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+.pill{background:var(--soft);border-radius:99px;padding:2px 10px}
+.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:10px}
+.video-box{position:relative;background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center;min-height:200px}
+video{display:block;width:100%;max-height:62vh;background:#000}.result{display:none;margin-top:12px}
+.result video{max-height:55vh;border-radius:10px}.result a{display:inline-block;margin-top:10px;text-decoration:none}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:5px 0 8px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dịch chữ và hội thoại trong video</h1>
+  <p>Dịch tiêu đề, lời thoại và nhãn nhân vật; lời thoại hiển thị trong bong bóng bo góc gần người nói. Xuất SRT có nhân xưng, không nhận dạng giọng nói.</p>
+</header>
+<main>
+  <div class="steps">
+    <div id="banners"></div>
+    <section class="card" id="s1">
+      <h2><span class="num">1</span>Chọn video</h2>
+      <div class="drop" id="dropV"><b>Kéo video vào đây</b> hoặc bấm để chọn<br><span class="note">mp4, mov, mkv, webm…</span></div>
+      <input id="fileV" type="file" accept="video/*" hidden>
+      <div class="bar" id="upBar" hidden><i></i><span>0%</span></div>
+      <div class="meta" id="metaV"></div><div class="err" id="errV"></div>
+    </section>
+    <section class="card locked" id="s2">
+      <h2><span class="num">2</span>Ngôn ngữ</h2>
+      <div class="row">
+        <label class="f">Ngôn ngữ gốc<select id="src"></select></label>
+        <span style="padding-bottom:8px;color:var(--mute)">→</span>
+        <label class="f">Dịch sang<select id="tgt"></select></label>
+      </div>
+      <details>
+        <summary>Cấu hình AI vision</summary>
+        <div class="note" id="llmInfo"></div>
+        <div class="row">
+          <label class="f">Base URL<input type="text" id="llmUrl"></label>
+          <label class="f">Model hỗ trợ ảnh<input type="text" id="llmModel"></label>
+          <label class="f">Token (để trống nếu đã cấu hình)<input type="password" id="llmToken" autocomplete="off"></label>
+        </div>
+      </details>
+      <label class="check"><input type="checkbox" id="visionConsent" checked>
+        Gửi tối đa 24 khung hình trích từ video tới endpoint AI đã cấu hình để dịch tiêu đề, lời thoại và nhãn nhân vật.
+      </label>
+    </section>
+    <section class="card locked" id="s3">
+      <h2><span class="num">3</span>Dịch tiêu đề, lời thoại và nhân vật</h2>
+      <div class="row">
+        <button class="btn" id="btnDetect">Phân tích video</button>
+        <button class="btn ghost" id="btnDetectCancel" hidden>Hủy</button>
+      </div>
+      <div class="bar" id="barD" hidden><i></i><span>0%</span></div>
+      <div class="stage" id="stageD"></div><div class="err" id="errD"></div>
+      <div class="note" id="eventInfo"></div>
+      <div id="titlePanel" hidden>
+        <div class="title-edit-list" id="titleEditorList"></div>
+        <div class="note">Sửa tiêu đề tại đây; vị trí và thời gian hiển thị được giữ nguyên. Bản sửa sẽ được dùng khi xuất video.</div>
+      </div>
+      <div id="srtPanel" hidden>
+        <label class="f" for="srtEditor">SRT lời thoại (sửa trực tiếp như văn bản)</label>
+        <textarea id="srtEditor" spellcheck="false"></textarea>
+        <div class="row">
+          <a class="btn" id="dlSrt" href="#" hidden>Tải SRT đã sửa</a>
+        </div>
+        <div class="note" id="srtStatus">Sửa nội dung rồi tải SRT; lần xuất video kế tiếp sẽ dùng lời thoại/timecode đã sửa. Hãy giữ nguyên số mục để khớp vị trí bong bóng.</div>
+      </div>
+    </section>
+    <section class="card locked" id="s4">
+      <h2><span class="num">4</span>Ghi bản dịch lên video</h2>
+      <div class="row">
+        <label class="f">Thêm âm thanh MP3 (tùy chọn)<input id="audioFile" type="file" accept=".mp3,audio/mpeg"></label>
+        <button class="btn ghost" id="removeAudio" type="button" hidden>Gỡ MP3</button>
+      </div>
+      <div class="note" id="audioInfo"></div><div class="err" id="audioError"></div>
+      <div id="audioOptions" hidden>
+        <label class="check"><input type="radio" name="audioMode" value="replace">Tắt tiếng video gốc, thay bằng MP3</label>
+        <label class="check"><input type="radio" name="audioMode" value="mix" checked>Giữ tiếng video gốc và trộn thêm MP3</label>
+        <div class="note">MP3 dài hơn video sẽ tự cắt; nếu ngắn hơn, MP3 kết thúc tự nhiên.</div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnRender">Xuất video đã dịch</button>
+        <button class="btn ghost" id="btnRenderCancel" hidden>Hủy</button>
+      </div>
+      <div class="bar" id="barR" hidden><i></i><span>0%</span></div>
+      <div class="stage" id="stageR"></div><div class="err" id="errR"></div>
+      <div class="result" id="result">
+        <video id="resVideo" controls playsinline></video>
+        <a class="btn" id="dlVideo" href="#">Tải video đã dịch</a>
+        <div class="note" id="resInfo"></div>
+      </div>
+    </section>
+  </div>
+  <aside class="side">
+    <div class="card" style="padding:12px">
+      <div class="note" style="margin:0 0 8px">Video gốc</div>
+      <div class="video-box">
+        <video id="pv" controls playsinline hidden></video>
+        <div id="pvEmpty" class="note">Chưa có video</div>
+      </div>
+    </div>
+  </aside>
+</main>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const S={video:null,audio:null,events:[],srtName:null,srtObjectUrl:null};
+const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+async function api(path,opts){
+  const response=await fetch(path,opts),text=await response.text();let data;
+  try{data=JSON.parse(text)}catch{data={error:text}}
+  if(!response.ok)throw new Error(data.error||`Lỗi ${response.status}`);
+  return data;
+}
+const post=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+function setBar(id,value,ok){
+  const el=$(id);el.hidden=false;el.classList.toggle('ok',!!ok);
+  el.firstElementChild.style.width=`${value*100}%`;el.lastElementChild.textContent=`${Math.round(value*100)}%`;
+}
+function upload(file,endpoint='/api/upload'){
+  return new Promise((resolve,reject)=>{
+    const req=new XMLHttpRequest();req.open('PUT',`${endpoint}?name=${encodeURIComponent(file.name)}`);
+    req.upload.onprogress=e=>{if(endpoint==='/api/upload'&&e.lengthComputable)setBar('#upBar',e.loaded/e.total)};
+    req.onload=()=>{let data={};try{data=JSON.parse(req.responseText)}catch{}req.status===200?resolve(data):reject(new Error(data.error||'Tải video lên lỗi'))};
+    req.onerror=()=>reject(new Error('Mất kết nối tới máy chủ cục bộ'));req.send(file);
+  });
+}
+async function pollJob(id,onUpdate){
+  for(;;){const job=await api('/api/jobs/'+id);onUpdate(job);if(job.status!=='running')return job;await sleep(500)}
+}
+function wireDrop(zone,input,handler){
+  zone.onclick=()=>input.click();input.onchange=()=>input.files[0]&&handler(input.files[0]);
+  ['dragover','dragenter'].forEach(name=>zone.addEventListener(name,event=>{event.preventDefault();zone.classList.add('over')}));
+  ['dragleave','drop'].forEach(name=>zone.addEventListener(name,event=>{event.preventDefault();zone.classList.remove('over')}));
+  zone.addEventListener('drop',event=>event.dataTransfer.files[0]&&handler(event.dataTransfer.files[0]));
+}
+function gates(){
+  const hasVideo=!!S.video,hasEvents=S.events.length>0;
+  $('#s2').classList.toggle('locked',!hasVideo);$('#s3').classList.toggle('locked',!hasVideo);
+  $('#s4').classList.toggle('locked',!hasEvents);
+  $('#btnDetect').disabled=!$('#visionConsent').checked;
+  if(hasEvents){
+    const counts={title:0,dialogue:0,character_label:0};
+    S.events.forEach(event=>{if(Object.prototype.hasOwnProperty.call(counts,event.kind))counts[event.kind]++});
+    $('#eventInfo').textContent=`Đã tìm thấy ${counts.title} tiêu đề, ${counts.dialogue} lời thoại và ${counts.character_label} nhãn nhân vật.`;
+  }else $('#eventInfo').textContent='';
+}
+function resetSrtEditor(){
+  if(S.srtObjectUrl)URL.revokeObjectURL(S.srtObjectUrl);
+  S.srtObjectUrl=null;S.srtName=null;
+  $('#srtEditor').value='';$('#srtPanel').hidden=true;$('#dlSrt').hidden=true;
+  $('#titlePanel').hidden=true;$('#titleEditorList').textContent='';
+}
+function showTitleEditors(){
+  const titles=S.events.filter(event=>event.kind==='title');
+  const list=$('#titleEditorList');list.textContent='';
+  titles.forEach((event,index)=>{
+    const label=document.createElement('label');
+    label.className='f';
+    label.textContent=`Tiêu đề ${index+1}`;
+    const input=document.createElement('input');
+    input.type='text';input.value=event.translation;input.maxLength=500;
+    input.dataset.titleIndex=String(index);
+    label.append(input);list.append(label);
+  });
+  $('#titlePanel').hidden=titles.length===0;
+}
+function refreshSrtDownload(){
+  if(!S.srtName)return;
+  if(S.srtObjectUrl)URL.revokeObjectURL(S.srtObjectUrl);
+  const blob=new Blob(['\uFEFF',$('#srtEditor').value],{type:'application/x-subrip;charset=utf-8'});
+  S.srtObjectUrl=URL.createObjectURL(blob);
+  $('#dlSrt').href=S.srtObjectUrl;$('#dlSrt').download=S.srtName;$('#dlSrt').hidden=false;
+}
+function parseSrtTimestamp(value){
+  const match=/^(\d+):([0-5]\d):([0-5]\d)[,.](\d{3})$/.exec(value.trim());
+  if(!match)throw new Error(`Timecode SRT không hợp lệ: ${value}`);
+  return Number(match[1])*3600+Number(match[2])*60+Number(match[3])+Number(match[4])/1000;
+}
+function parseSrtCues(value){
+  const normalized=value.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
+  if(!normalized)throw new Error('SRT đang trống.');
+  return normalized.split(/\n{2,}/).map((block,index)=>{
+    const lines=block.split('\n'),timeIndex=lines.findIndex(line=>line.indexOf('-->')>=0);
+    if(timeIndex<0)throw new Error(`Mục SRT ${index+1} thiếu dòng timecode.`);
+    const times=/^\s*(\d+:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d+:\d{2}:\d{2}[,.]\d{3})\s*$/.exec(lines[timeIndex]);
+    if(!times)throw new Error(`Timecode ở mục SRT ${index+1} không hợp lệ.`);
+    const caption=lines.slice(timeIndex+1).join('\n').trim();
+    const speakerMatch=/^\[([^\]]+)\]\s*([\s\S]*)$/.exec(caption);
+    const text=(speakerMatch?speakerMatch[2]:caption).trim();
+    const start=parseSrtTimestamp(times[1]),end=parseSrtTimestamp(times[2]);
+    if(end<=start)throw new Error(`Thời gian kết thúc ở mục SRT ${index+1} phải sau thời gian bắt đầu.`);
+    if(!text)throw new Error(`Mục SRT ${index+1} chưa có lời thoại.`);
+    return {start,end,speaker:speakerMatch?speakerMatch[1].trim():'',text};
+  });
+}
+function eventsWithEditedText(){
+  const titleEdits=[...$('#titleEditorList').querySelectorAll('input[data-title-index]')];
+  const titles=S.events.filter(event=>event.kind==='title');
+  if(titleEdits.length!==titles.length)throw new Error('Không khớp số ô tiêu đề với kết quả phân tích. Hãy phân tích lại video.');
+  const editedTitles=titleEdits.map((input,index)=>{
+    const text=input.value.trim();
+    if(!text)throw new Error(`Tiêu đề ${index+1} không được để trống.`);
+    return text;
+  });
+  const dialogues=S.events.filter(event=>event.kind==='dialogue');
+  let titleIndex=0;
+  const events=S.events.map(event=>event.kind==='title'
+    ?{...event,translation:editedTitles[titleIndex++]}
+    :event);
+  if(!dialogues.length)return events;
+  const cues=parseSrtCues($('#srtEditor').value);
+  if(cues.length!==dialogues.length)throw new Error(`SRT cần có đúng ${dialogues.length} mục lời thoại để khớp với vị trí bong bóng.`);
+  if(!S.video)throw new Error('Chưa chọn video.');
+  let cueIndex=0;
+  return events.map(event=>{
+    if(event.kind!=='dialogue')return event;
+    const cue=cues[cueIndex++];
+    if(cue.end>S.video.duration+0.001)throw new Error(`Timecode SRT vượt quá thời lượng video ở mục ${cueIndex}.`);
+    return {...event,start:cue.start,end:cue.end,speaker:cue.speaker||event.speaker,
+      translation:cue.text.replace(/\s+/g,' ').trim()};
+  });
+}
+async function runJob({endpoint,payload,button,cancel,bar,stage,error,onDone}){
+  $(error).textContent='';$(button).disabled=true;$(cancel).hidden=false;setBar(bar,0);$(stage).textContent='Đang bắt đầu…';
+  let id;
+  try{
+    const started=await post(endpoint,payload);id=started.id;
+    if(endpoint==='/api/bubbles')detectJob=id;else renderJob=id;
+    const result=await pollJob(id,job=>{setBar(bar,job.progress);$(stage).textContent=job.stage});
+    if(result.status==='error')throw new Error(result.error);
+    if(result.status==='cancelled'){$(stage).textContent='Đã hủy';return}
+    setBar(bar,1,true);await onDone(result.result);
+  }catch(err){$(error).textContent=err.message;$(bar).hidden=true;$(stage).textContent=''}
+  finally{
+    $(button).disabled=false;$(cancel).hidden=true;
+    if(endpoint==='/api/bubbles')detectJob=null;else renderJob=null;
+  }
+}
+async function init(){
+  const config=await api('/api/config');
+  const source=$('#src'),target=$('#tgt');
+  source.innerHTML='<option value="auto">Tự nhận diện</option>'+config.languages.map(x=>`<option value="${x.code}">${x.name}</option>`).join('');
+  target.innerHTML=config.languages.map(x=>`<option value="${x.code}">${x.name}</option>`).join('');
+  source.value='zh';target.value='vi';
+  $('#llmInfo').textContent=`Endpoint: ${config.llm.base_url} · model: ${config.llm.model||'(chưa cấu hình)'} · ${config.llm.has_token?'đã có token':'chưa có token'} · ${config.llm.source}`;
+  $('#llmUrl').placeholder=config.llm.base_url;$('#llmModel').placeholder=config.llm.model||'model có hỗ trợ ảnh';
+  if(!config.ffmpeg)$('#banners').innerHTML='<div class="warn">Không tìm thấy FFmpeg/FFprobe. Cài <code>winget install ffmpeg</code>, sau đó chạy lại ứng dụng.</div>';
+  gates();
+}
+wireDrop($('#dropV'),$('#fileV'),async file=>{
+  $('#errV').textContent='';$('#metaV').textContent='Đang tải video…';
+  try{
+    S.video=await upload(file);S.events=[];resetSrtEditor();$('#result').style.display='none';$('#barD').hidden=true;$('#barR').hidden=true;
+    $('#metaV').innerHTML=`<span class="pill">${escapeHtml(file.name)}</span><span class="pill">${Math.round(S.video.duration)} giây</span><span class="pill">${S.video.width}×${S.video.height}</span>`;
+    $('#pv').src='/api/media/'+S.video.id;$('#pv').hidden=false;$('#pvEmpty').hidden=true;setBar('#upBar',1,true);gates();
+  }catch(err){$('#errV').textContent=err.message;$('#metaV').textContent=''}
+});
+$('#visionConsent').onchange=gates;
+let detectJob=null,renderJob=null;
+['src','tgt'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+  if(S.events.length){S.events=[];resetSrtEditor();$('#result').style.display='none';$('#stageD').textContent='';$('#barD').hidden=true}
+  gates();
+}));
+$('#srtEditor').addEventListener('input',refreshSrtDownload);
+$('#audioFile').addEventListener('change',async event=>{
+  const file=event.target.files[0];if(!file)return;
+  S.audio=null;$('#removeAudio').hidden=true;$('#audioOptions').hidden=true;
+  $('#audioError').textContent='';$('#audioInfo').textContent='Đang tải MP3…';$('#btnRender').disabled=true;
+  try{
+    S.audio=await upload(file,'/api/audio-upload');
+    $('#audioInfo').textContent=`MP3: ${S.audio.name} · ${Math.round(S.audio.duration)} giây`;
+    $('#audioOptions').hidden=false;$('#removeAudio').hidden=false;
+  }catch(error){S.audio=null;$('#audioInfo').textContent='';$('#audioError').textContent=error.message}
+  finally{$('#btnRender').disabled=false}
+});
+$('#removeAudio').onclick=()=>{
+  S.audio=null;$('#audioFile').value='';$('#audioInfo').textContent='';$('#audioError').textContent='';
+  $('#audioOptions').hidden=true;$('#removeAudio').hidden=true;
+};
+$('#btnDetect').onclick=()=>{
+  if(!S.video)return;
+  resetSrtEditor();
+  runJob({endpoint:'/api/bubbles',payload:{video_id:S.video.id,src:$('#src').value,tgt:$('#tgt').value,
+    llm:{base_url:$('#llmUrl').value.trim(),model:$('#llmModel').value.trim(),token:$('#llmToken').value}},
+    button:'#btnDetect',cancel:'#btnDetectCancel',bar:'#barD',stage:'#stageD',error:'#errD',
+    onDone:async result=>{
+      S.events=result.events;
+      $('#stageD').textContent=`Đã dịch ${result.count} mục chữ, gồm ${result.dialogue_count} lời thoại.`;
+      showTitleEditors();
+      if(result.srt_url){
+        const response=await fetch(result.srt_url);
+        if(!response.ok)throw new Error('Không tải được nội dung SRT để chỉnh sửa.');
+        $('#srtEditor').value=(await response.text()).replace(/^\uFEFF/,'');
+        S.srtName=result.srt_name;$('#srtPanel').hidden=false;refreshSrtDownload();
+      }
+      gates();
+    }});
+};
+$('#btnDetectCancel').onclick=()=>detectJob&&post('/api/cancel/'+detectJob);
+$('#btnRender').onclick=()=>{
+  if(!S.video||!S.events.length)return;
+  let events;
+  try{events=eventsWithEditedText()}catch(error){$('#errR').textContent=error.message;return}
+  $('#result').style.display='none';
+  runJob({endpoint:'/api/render',payload:{video_id:S.video.id,events,
+    audio_id:S.audio?S.audio.id:null,audio_mode:document.querySelector('input[name="audioMode"]:checked').value},
+    button:'#btnRender',cancel:'#btnRenderCancel',bar:'#barR',stage:'#stageR',error:'#errR',
+    onDone:result=>{
+      $('#resVideo').src=result.video_url;$('#dlVideo').href=result.video_url+'?dl=1';$('#dlVideo').download=result.name;
+      $('#resInfo').textContent=`${result.name} · ${(result.size/1048576).toFixed(1)} MB`;$('#result').style.display='block';
+    }});
+};
+$('#btnRenderCancel').onclick=()=>renderJob&&post('/api/cancel/'+renderJob);
+init().catch(err=>{$('#banners').innerHTML=`<div class="warn">Không kết nối được máy chủ: ${err.message}</div>`});
+</script>
+</body>
+</html>

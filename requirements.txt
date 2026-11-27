@@ -1,0 +1,1 @@
+# No Python package dependencies. FFmpeg and an image-capable AI model are required.
